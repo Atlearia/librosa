@@ -172,6 +172,29 @@ def test_fourier_tempogram(s_multi):
     assert not np.allclose(t0, t1, atol=1e-6, rtol=1e-6)
 
 
+@pytest.mark.parametrize("aggregate", [None, np.median])
+def test_tempogram_ratio_multi(s_multi, aggregate):
+
+    # Verify that stereo tempogram ratios match on
+    # each channel individually
+    S, sr = s_multi
+
+    D = librosa.onset.onset_strength(S=S)
+    t = librosa.feature.tempogram_ratio(sr=sr, onset_envelope=D, aggregate=aggregate)
+
+    D0 = librosa.onset.onset_strength(S=S[0])
+    D1 = librosa.onset.onset_strength(S=S[1])
+    t0 = librosa.feature.tempogram_ratio(sr=sr, onset_envelope=D0, aggregate=aggregate)
+    t1 = librosa.feature.tempogram_ratio(sr=sr, onset_envelope=D1, aggregate=aggregate)
+
+    # Check each channel
+    assert np.allclose(t[0], t0)
+    assert np.allclose(t[1], t1)
+
+    # Check that they're not both the same
+    assert not np.allclose(t0, t1)
+
+
 def test_tempo_multi():
 
     sr = 22050

@@ -722,7 +722,7 @@ def tempogram_ratio(
         )
 
     if freqs is None:
-        freqs = tempo_frequencies(sr=sr, n_bins=len(tg), hop_length=hop_length)
+        freqs = tempo_frequencies(sr=sr, n_bins=tg.shape[-2], hop_length=hop_length)
 
     # Estimate tempo per-frame, no aggregation yet
     if bpm is None:
